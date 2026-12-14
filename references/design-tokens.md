@@ -46,6 +46,8 @@ Always write tokens before components. Every flavor uses the same token names so
 
 Pick one per project. Name it in a comment at the top of the CSS.
 
+**The logo decides the colours.** A flavor sets the type scale, radii, layout, elevation and motion character. Its colour values are only a fallback for when there is no logo yet. Once the logo exists, replace the flavor's colour tokens with the output of `node scripts/palette.mjs "<logo hex>"` (see `brand-identity.md`), and add the footer tokens from the same output.
+
 ### 1. Acid Noir — dev tools, AI infra, component libraries
 Inspired by: Skiper UI, Vengeance UI, 21st.dev, ThreeUI.
 ```

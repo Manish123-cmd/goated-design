@@ -7,7 +7,8 @@ const target = process.argv[2];
 const asJson = process.argv.includes("--json");
 if (!target) { console.error("Usage: node scripts/audit.mjs <file-or-dir> [--json]"); process.exit(1); }
 
-const EXT = new Set([".html", ".htm", ".jsx", ".tsx", ".js", ".ts", ".css", ".scss", ".vue", ".svelte", ".astro", ".mdx"]);
+const EXT = new Set([".html", ".htm", ".jsx", ".tsx", ".js", ".mjs", ".cjs", ".ts", ".css", ".scss", ".vue", ".svelte", ".astro", ".mdx", ".py"]);
+const BACKEND = new Set([".py"]); // scanned for security only, not for design slop
 const SKIP = new Set(["node_modules", ".git", ".next", "dist", "build", ".vercel", "out"]);
 const files = [];
 (function walk(p) {
@@ -16,8 +17,10 @@ const files = [];
   else if (EXT.has(extname(p).toLowerCase()) && s.size < 2_000_000) files.push(p);
 })(target);
 
-const src = files.map((f) => ({ f, t: readFileSync(f, "utf8") }));
+const every = files.map((f) => ({ f, t: readFileSync(f, "utf8") }));
+const src = every.filter(({ f }) => !BACKEND.has(extname(f).toLowerCase()));
 const all = src.map((s) => s.t).join("\n");
+const allCode = every.map((s) => s.t).join("\n");
 const findings = [];
 const flag = (sev, id, msg, re, min = 1) => {
   const hits = [];
@@ -55,6 +58,31 @@ missing("med", "no-3d", "No WebGL / Three.js / Spline moment", has(/three|webgl|
 missing("high", "no-reduced-motion", "prefers-reduced-motion not handled", has(/prefers-reduced-motion/));
 missing("med", "no-display-font", "No distinct display font token", has(/--font-display|font-display:|fontFamily\s*:\s*\{[^}]*display/i));
 missing("low", "no-focus-style", "No :focus-visible styles", has(/focus-visible/));
+
+// --- brand frame (see references/brand-identity.md, navbar-footer.md)
+const hasMarkup = src.some(({ f }) => /\.(html?|jsx|tsx|vue|svelte|astro)$/i.test(f));
+if (hasMarkup) {
+  missing("med", "no-navbar", "No navbar (<nav> / role=\"navigation\")", has(/<nav\b|role=["']navigation["']|<Nav[A-Z\s>]/));
+  missing("med", "no-footer", "No footer (<footer>), and the footer should use the logo's complementary colour", has(/<footer\b|<Footer[\s>]/));
+  missing("med", "no-logo", "No logo found (SVG or image with 'logo' in its class, file name or alt)", has(/logo/i));
+  missing("low", "no-footer-tokens", "No --footer-bg token (run scripts/palette.mjs with the logo colour)", has(/--footer-bg\s*:/));
+}
+
+// --- security (see references/security.md)
+const secFlag = (sev, id, msg, re) => {
+  const hits = [];
+  for (const { f, t } of every) { const m = t.match(re); if (m) hits.push(`${relative(process.cwd(), f)} (${m.length}×)`); }
+  if (hits.length) findings.push({ sev, id, msg, where: hits });
+};
+secFlag("high", "token-in-storage", "Auth token stored in localStorage/sessionStorage (use HttpOnly cookies)", /(localStorage|sessionStorage)\.setItem\(\s*["'`][^"'`]*(token|jwt|auth|session)/gi);
+secFlag("high", "hardcoded-secret", "Hard-coded JWT/app secret (load it from an environment variable)", /\b(JWT_SECRET|SECRET_KEY|jwt_secret|secretOrKey|jwtSecret)\b["']?\]?\s*[:=]\s*["'][^"'\n]{1,80}["']/g);
+secFlag("high", "jwt-alg-none", "JWT verification allows alg 'none' or skips verification", /algorithms\s*[:=]\s*\[\s*["']none["']|verify_signature["']?\s*:\s*False|ignoreExpiration\s*:\s*true/gi);
+const hasServer = /express\(|from flask|Flask\(|fastapi|FastAPI\(|django|app\.(post|route)\(|router\.post\(/i.test(allCode);
+const hasLoginRoute = /["'`][^"'`]*\/(login|signin|auth\/login)["'`]/i.test(allCode);
+if (hasServer && hasLoginRoute && !/rateLimit|rate_limit|express-rate-limit|Limiter|slowapi|throttl/i.test(allCode))
+  findings.push({ sev: "high", id: "login-no-rate-limit", msg: "Login route without rate limiting (5 failures / 15 min per IP + per-account lockout)", where: [] });
+if (hasServer && /bcrypt|argon2|hashpw|generate_password_hash|passlib/i.test(allCode) === false && hasLoginRoute)
+  findings.push({ sev: "high", id: "no-password-hashing", msg: "Login exists but no password hashing library found (use Argon2id or bcrypt)", where: [] });
 
 const fontFamilies = [...all.matchAll(/font-family:\s*([^;}{]+)/gi)].map((m) => m[1].split(",")[0].trim().replace(/["']/g, ""));
 const uniq = [...new Set(fontFamilies)];

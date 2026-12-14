@@ -2,6 +2,27 @@
 
 Run before shipping. Every ✗ must be fixed or consciously justified.
 
+## Brand and frame
+- [ ] The user was asked what the site is about (purpose, audience, main action, pages, logo, login, content) before design started.
+- [ ] A logo exists (mark + wordmark, SVG), with `logo-mark.svg`, `logo-mono.svg` and a favicon.
+- [ ] The palette comes from the logo via `scripts/palette.mjs`, and its contrast report passes.
+- [ ] Navbar: floating rounded bar, logo left, links with the sliding active dot, "Log in" text link and a solid brand button, burger menu on mobile.
+- [ ] Footer is present, uses the logo's complementary colour (`--footer-bg`), the one-colour logo, a closing CTA, link columns and a legal row.
+- [ ] Fonts: Outfit (or a similar geometric sans) for UI and body; the logo face only in the logo and footer wordmark.
+- [ ] Hero and section images are real, licensed and verified (no invented URLs), and credited in `assets/CREDITS.md`.
+
+## Information
+- [ ] No walls of text: paragraphs at most 3–4 lines, long content split into cards, steps, tabs or accordions.
+- [ ] Cards show at most three key facts as icon + short label, plus one action.
+- [ ] Loading states use skeletons; empty states offer a next action.
+
+## Security (any login, signup or backend)
+- [ ] Passwords hashed with Argon2id or bcrypt (cost 12+).
+- [ ] JWTs in `HttpOnly`, `Secure`, `SameSite` cookies, never `localStorage`; short access tokens and rotating refresh tokens; algorithm pinned; secret from the environment.
+- [ ] Login rate limited (5 failures per 15 minutes per IP, plus per-account backoff and lockout); the UI shows the `Retry-After` countdown.
+- [ ] Generic login and reset messages; security headers, CSRF protection and a CORS allowlist; server-side validation.
+- [ ] No fake JavaScript-only login on a static site.
+
 ## Visual
 - [ ] No default purple→pink/blue gradient (`from-purple-500 to-pink-500`, `#667eea → #764ba2`). Gradients, if any, come from the flavor tokens.
 - [ ] Not everything centered. At least one asymmetric, left-aligned or bento section.
@@ -57,7 +78,11 @@ Run before shipping. Every ✗ must be fixed or consciously justified.
 | "How it works" numbered list | Pinned scroll sequence with progress line |
 | Testimonial carousel with dots | Scrubbed word-highlight quote or masonry wall |
 | Stats "1000+ users" | Count-up of a specific number in display type with mono label |
-| Footer with 4 link columns only | Mega wordmark clipped at the edge + CTA + columns |
+| Footer with 4 link columns only | Footer in the logo's complementary colour: CTA + columns + one-colour logo + mega wordmark clipped at the edge |
+| Plain bar navbar with underlined links | Floating rounded navbar with a sliding active dot, "Log in" text link and a solid brand button |
+| Random accent colour picked from a theme | Logo first, palette generated from it with `palette.mjs` |
+| Grey placeholder hero box | A verified, licensed Unsplash/Pexels photo with a scrim and a slow parallax |
+| JWT in `localStorage`, unlimited login attempts | HttpOnly cookies, rotating refresh tokens, rate-limited login with countdown |
 | Box shadows everywhere | 1px `--line` borders + surface steps + inner preview insets |
 | Inter for everything | Display face with character + text face + mono labels |
 | Fade-in on every element at once | Choreographed stagger, varied per section |

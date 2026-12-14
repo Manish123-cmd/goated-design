@@ -1,6 +1,6 @@
 # Goated Design
 
-An agent skill that turns plain or AI-generated websites into polished, studio-grade sites. It uses a real design system, GSAP scroll choreography, Lenis smooth scrolling, WebGL/Three.js/shader 3D, and components from Magic UI, Aceternity, React Bits, Motion Primitives, Cult UI and Paper Shaders, retuned to your tokens. Motion and 3D are added by default, even when the prompt doesn't ask for them, and `prefers-reduced-motion` is always respected.
+An agent skill that turns plain or AI-generated websites into polished, studio-grade sites. It starts by asking what the site is about, designs a logo and builds the whole colour palette from it, frames every page with a floating pill navbar and a footer in the logo's complementary colour, sources free licensed hero photos, and secures any login with JWT in HttpOnly cookies and rate limiting. It uses a real design system, GSAP scroll choreography, Lenis smooth scrolling, WebGL/Three.js/shader 3D, and components from Magic UI, Aceternity, React Bits, Motion Primitives, Cult UI and Paper Shaders, retuned to your tokens. Motion and 3D are added by default, even when the prompt doesn't ask for them, and `prefers-reduced-motion` is always respected.
 
 It's in the same family as UI/UX Pro Max and AI Unslop. Its patterns come from a hands-on study of the reference sites listed below (see `references/research-notes.md`).
 
@@ -8,6 +8,10 @@ It's in the same family as UI/UX Pro Max and AI Unslop. Its patterns come from a
 goated-design/
 ├── SKILL.md                      ← entry point the agent reads first
 ├── references/
+│   ├── brand-identity.md         ← logo first, palette from the logo, complementary footer, font roles
+│   ├── navbar-footer.md          ← pill navbar with sliding active dot + complementary-colour footer (HTML/CSS/JS)
+│   ├── imagery.md                ← free images (Unsplash, Pexels, Pixabay, Freepik), licences, verified URLs
+│   ├── security.md               ← password hashing, JWT rules, login rate limiting, headers, CSRF, CORS
 │   ├── research-notes.md         ← what the reference sites do (colors, type, sections, motion)
 │   ├── design-tokens.md          ← token schema + 9 flavors + effect budget
 │   ├── section-patterns.md       ← 9 hero archetypes + section library with motion recipes
@@ -15,7 +19,9 @@ goated-design/
 │   ├── gsap-motion.md            ← GSAP 3.15 + ScrollTrigger + SplitText + Lenis: 30+ recipes, Motion cheat-sheet
 │   ├── threejs-3d.md             ← shader heroes, Paper Shaders, Three.js, R3F, Unicorn Studio, Spline, perf rules
 │   └── anti-slop.md              ← ship checklist + "slop → goated" upgrade map
-├── scripts/audit.mjs             ← scores any HTML/JSX/CSS folder for slop (0–100)
+├── scripts/
+│   ├── palette.mjs               ← logo colour → :root tokens, complementary footer colour, contrast report
+│   └── audit.mjs                 ← scores a project for slop, missing navbar/footer/logo and insecure auth (0–100)
 └── templates/
     ├── starter/index.html        ← complete demo site: shader hero, container-scroll device, bento with animated beams,
     │                               pinned steps, 3D globe, horizontal gallery, marquee testimonials, border-beam pricing
@@ -50,12 +56,15 @@ Preview the demo: open `templates/starter/index.html` in a browser. It needs int
 
 ## What "goated" means here
 
+0. **Ask first, logo first.** The agent asks what the site is for, who it serves and whether it needs a login, then makes the logo and derives every colour from it (`node goated-design/scripts/palette.mjs "#2E7D32"`). The footer uses the logo's opposite colour.
 1. **Tokens first.** Every color, font, radius, duration and ease is a CSS variable, chosen from a flavor.
 2. **The page is a story.** It has 6–10 sections, each with one job and one *signature moment*.
 3. **Motion on by default:** a split-text hero intro, staggered reveals, one pinned or scrubbed sequence, and pointer micro-interactions.
 4. **One 3D moment:** a shader hero, a particle globe or a Spline scene, with the DPR capped, the loop paused when offscreen, and a fallback.
 5. **Effect budget:** one animated background per viewport, two entrance text styles plus one looping text effect, and one border-light effect per page.
-6. **Anti-slop:** no purple gradients, emoji icons, "Unlock the power of…" copy, three identical feature cards, or "component soup" left in its demo colours.
+6. **Clean, interactive information:** scannable cards, tabs and accordions instead of walls of text, animated filters, skeleton loaders and clear feedback on every click.
+7. **Secure by default:** hashed passwords, short-lived JWTs in HttpOnly cookies, and login rate limiting with a visible countdown.
+8. **Anti-slop:** no purple gradients, emoji icons, "Unlock the power of…" copy, three identical feature cards, or "component soup" left in its demo colours.
 
 ## Reference sites studied
 
