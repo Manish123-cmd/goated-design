@@ -11,6 +11,12 @@ Run before shipping. Every ✗ must be fixed or consciously justified.
 - [ ] Fonts: Outfit (or a similar geometric sans) for UI and body; the logo face only in the logo and footer wordmark.
 - [ ] Hero and section images are real, licensed and verified (no invented URLs), and credited in `assets/CREDITS.md`.
 
+## Code and folders
+- [ ] HTML, CSS and JS are in separate files. No `<style>` blocks, `style=""` attributes, inline scripts or `onclick` handlers.
+- [ ] Code is formatted and readable (one declaration per line, no minified source), with only short section labels as comments.
+- [ ] Images, logos, icons and fonts are all under `assets/` (`assets/img/`, `assets/logo/`, …), linked with relative paths.
+- [ ] Files and classes have clear names (kebab-case files, `.block__element--modifier` classes).
+
 ## Information
 - [ ] No walls of text: paragraphs at most 3–4 lines, long content split into cards, steps, tabs or accordions.
 - [ ] Cards show at most three key facts as icon + short label, plus one action.

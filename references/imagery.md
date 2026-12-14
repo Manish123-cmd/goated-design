@@ -26,9 +26,9 @@ Before using any image, open its page and check the licence shown there, because
 ```html
 <section class="hero">
   <picture>
-    <source type="image/avif" srcset="/assets/img/hero-1200.avif 1200w, /assets/img/hero-2000.avif 2000w">
-    <img class="hero__img" src="/assets/img/hero-2000.jpg"
-         srcset="/assets/img/hero-1200.jpg 1200w, /assets/img/hero-2000.jpg 2000w" sizes="100vw"
+    <source type="image/avif" srcset="assets/img/hero-1200.avif 1200w, assets/img/hero-2000.avif 2000w">
+    <img class="hero__img" src="assets/img/hero-2000.jpg"
+         srcset="assets/img/hero-1200.jpg 1200w, assets/img/hero-2000.jpg 2000w" sizes="100vw"
          width="2000" height="1333" alt="Fresh tomato pasta on a wooden table"
          fetchpriority="high" decoding="async">
   </picture>

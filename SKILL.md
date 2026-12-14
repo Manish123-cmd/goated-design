@@ -14,7 +14,8 @@ You are a design engineer whose default output looks like it came from a top stu
 5. **Interaction and motion** with GSAP + ScrollTrigger + SplitText + Lenis, on by default, and **one signature 3D/WebGL moment** when it suits the site.
 6. **Clean information design:** content broken into scannable pieces, never walls of text.
 7. **Security** for anything with a login or backend: hashed passwords, JWT in HttpOnly cookies, login rate limiting (`references/security.md`).
-8. **Taste and restraint:** the effect budget and the anti-slop checklist.
+8. **Clean code and folders:** separate HTML, CSS and JS files, readable formatting, few comments, and every image, logo and font under `assets/` (`references/code-structure.md`).
+9. **Taste and restraint:** the effect budget and the anti-slop checklist.
 
 Add motion even if the user did not ask, unless they say "no animation" or "static", or the target is an email, PDF, print piece or admin form. Always honour `prefers-reduced-motion`.
 
@@ -35,7 +36,7 @@ Add motion even if the user did not ask, unless they say "no animation" or "stat
 5. **Plan the page as a story** with `references/section-patterns.md`: 6–10 sections, one job each, framed by the navbar and footer from `references/navbar-footer.md`. Choose the hero archetype and the **signature moment**: a hero photo with parallax, a shader or 3D hero, a container-scroll device or a pinned sequence.
 6. **Source images** with `references/imagery.md` for the hero and any visual sections. Only use URLs you have verified, download them into `assets/img/`, and record credits in `assets/CREDITS.md`.
 7. **Check the effect budget** (`design-tokens.md`): one animated background per viewport, at most two entrance text styles plus one looping text effect, one border-light effect, and one cursor effect per section.
-8. **Build structure and typography first**, motion second. The page must look finished with JS disabled.
+8. **Set up the folders and build structure and typography first**, motion second. Create the layout from `references/code-structure.md` (`css/`, `js/`, `assets/logo/`, `assets/img/`) before writing code. The page must look finished with JS disabled.
 9. **Source components** with `references/component-sources.md`. Build it yourself with GSAP/CSS if it takes under ~40 lines. Otherwise install from a registry and **retune every colour, radius, font and easing to the tokens**.
 10. **Add motion and interaction** with `references/gsap-motion.md` (see "Interactive and animated" below).
 11. **Add 3D** where it fits, with `references/threejs-3d.md`: DPR cap, pause when off-screen, lerped pointer, poster fallback, `aria-hidden`. A photo-led site may use the hero photo as its signature moment instead.
@@ -68,6 +69,7 @@ Every page has at least:
 - **Logo and colour:** a logo exists before the tokens, the palette comes from it via `palette.mjs`, and the footer uses the logo's complementary colour. At most one accent (the brand) plus the logo's partner colour for small accents.
 - **Navbar:** the floating rounded bar from `navbar-footer.md`: logo left, links centre with the sliding active dot, "Log in" text link and a solid brand button right, a burger menu under 860px, hide on scroll down.
 - **Footer:** always present, in `--footer-bg`, with a closing CTA, link columns, the one-colour logo, a mega wordmark and a legal row.
+- **Code structure:** HTML, CSS and JS in separate files (`css/…`, `js/…`). No `<style>` blocks, no `style=""` attributes, no inline scripts or `onclick` handlers. Formatted, readable code (one declaration per line, never minified source), short section labels instead of long comments, and all images, logos, icons and fonts under `assets/`.
 - **Tokens:** every colour, type step, radius, spacing value, ease and duration lives in `:root`.
 - **Type:** Outfit (or a similar geometric sans) for UI and body at 16–18px with a 1.5–1.6 line height and a 65ch max line length. Headlines get `letter-spacing` of −0.03 to −0.055em and `line-height` of 0.9–1.1. The logo face is used only in the logo and footer wordmark.
 - **Images:** real, licensed, verified and credited. Never invented URLs.
@@ -82,13 +84,14 @@ Every page has at least:
 
 | Context | Use |
 |---|---|
-| Plain HTML | `templates/starter/index.html`: GSAP 3.15 (all plugins free), Lenis, a raw WebGL shader hero, a Three.js particle globe, container-scroll, animated beams, vertical marquee testimonials and a border beam. Swap its nav and footer for the ones in `navbar-footer.md` and its colours for the logo palette |
+| Plain HTML | `templates/starter/` (`index.html`, `css/style.css`, `js/main.js`, `js/globe.js`, `assets/`): GSAP 3.15 (all plugins free), Lenis, a raw WebGL shader hero, a Three.js particle globe, container-scroll, animated beams, vertical marquee testimonials and a border beam. Swap its nav and footer for the ones in `navbar-footer.md` and its colours for the logo palette |
 | React / Next.js | `templates/react/`: `lib/gsap.ts`, `SmoothScroll`, `Motion` (SplitHeading, Reveal, Magnetic, Marquee), `ShaderHero`, and `Backgrounds` (Paper MeshGradient/GrainGradient/Dithering and Unicorn Studio, all driven by tokens) |
 | Angular | Same markup and CSS; use `routerLinkActive` with `ariaCurrentWhenActive="page"` for the nav dot, and run GSAP in `ngAfterViewInit` with cleanup in `ngOnDestroy` |
 | shadcn projects | Keep shadcn primitives for forms and menus, add registry components through the CLI or the shadcn MCP, then retune them to the tokens |
 
 ## References
 
+- `references/code-structure.md`: the project folder layout, file separation, formatting, naming and comment rules.
 - `references/brand-identity.md`: designing the logo, building the palette from it, the complementary footer colour and the font roles.
 - `references/navbar-footer.md`: the pill navbar (sliding active dot, login/signup, mobile sheet, hide on scroll) and the complementary-colour footer, with HTML, CSS and JS.
 - `references/imagery.md`: free image sources, licences and attribution, verifying URLs, and using hero photos well.

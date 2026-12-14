@@ -68,6 +68,26 @@ if (hasMarkup) {
   missing("low", "no-footer-tokens", "No --footer-bg token (run scripts/palette.mjs with the logo colour)", has(/--footer-bg\s*:/));
 }
 
+// --- code structure (see references/code-structure.md)
+const htmlFiles = src.filter(({ f }) => /\.html?$/i.test(f));
+const structFlag = (sev, id, msg, test) => {
+  const hits = htmlFiles.filter(({ t }) => test(t)).map(({ f }) => relative(process.cwd(), f));
+  if (hits.length) findings.push({ sev, id, msg, where: hits });
+};
+structFlag("high", "inline-style-block", "<style> block in HTML (move it to css/*.css)", (t) => /<style[\s>]/i.test(t));
+structFlag("high", "inline-script", "Inline <script> code in HTML (move it to js/*.js)", (t) =>
+  [...t.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*type=["'](importmap|application\/ld\+json)["'])[^>]*>([\s\S]*?)<\/script>/gi)].some((m) => m[2].trim().length > 120));
+structFlag("med", "inline-style-attr", "style=\"…\" attributes in HTML (use classes)", (t) => (t.match(/\sstyle=["']/gi) || []).length > 2);
+structFlag("med", "inline-handlers", "onclick=/oninput=… handlers in HTML (use addEventListener in JS)", (t) => /\son(click|input|change|submit|load|mouseover)=["']/i.test(t));
+for (const { f, t } of src) {
+  if (/\.min\.(css|js)$/i.test(f) || !/\.(css|scss|js|mjs|ts)$/i.test(f)) continue;
+  const crammed = t.split("\n").filter((l) => l.length > 300).length;
+  if (crammed > 3) findings.push({ sev: "med", id: "crammed-code", msg: `${crammed} lines over 300 characters: minified or crammed source (format it, one declaration per line)`, where: [relative(process.cwd(), f)] });
+}
+const looseImages = [...all.matchAll(/(?:src|href)=["'](?!https?:|data:|#|\/\/)([^"']+\.(?:png|jpe?g|webp|avif|gif|svg))["']/gi)]
+  .map((m) => m[1]).filter((p) => !/(^|\/)assets\//.test(p) && !/^\.?\/?favicon\./.test(p));
+if (looseImages.length) findings.push({ sev: "low", id: "images-outside-assets", msg: "Images not under assets/ (use assets/img/, assets/logo/, assets/icons/)", where: [...new Set(looseImages)].slice(0, 5) });
+
 // --- security (see references/security.md)
 const secFlag = (sev, id, msg, re) => {
   const hits = [];

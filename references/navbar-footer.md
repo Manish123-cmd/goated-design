@@ -31,7 +31,7 @@ Anatomy:
 ```html
 <header class="nav" data-nav>
   <a class="nav__logo" href="/" aria-label="Recipe Finder home">
-    <img src="/assets/logo.svg" alt="" width="132" height="40">
+    <img src="assets/logo/logo.svg" alt="" width="132" height="40">
   </a>
   <nav class="nav__links" aria-label="Main">
     <a href="/" aria-current="page">Home</a>
@@ -116,6 +116,8 @@ Anatomy:
 @media (prefers-reduced-motion: reduce) { .nav, .nav__dot, .btn--brand { transition: none; } }
 ```
 
+Put the CSS in `css/components.css` and the JS in `js/nav.js` (see `code-structure.md`). Never inline them in the HTML.
+
 ### JS (sliding dot, hide on scroll, mobile sheet)
 
 ```js
@@ -182,7 +184,7 @@ Structure, top to bottom:
     <a class="btn btn--footer" href="/recipes">Browse recipes</a>
   </div>
   <div class="footer__grid">
-    <div><img src="/assets/logo-mono.svg" alt="Recipe Finder" height="40"><p>Recipes you can actually cook tonight.</p></div>
+    <div><img src="assets/logo/logo-mono.svg" alt="Recipe Finder" height="40"><p>Recipes you can actually cook tonight.</p></div>
     <nav aria-label="Explore"><h2>Explore</h2><a href="/recipes">All recipes</a><a href="/recipes?tag=quick">Under 30 min</a></nav>
     <nav aria-label="Help"><h2>Help</h2><a href="/faq">FAQ</a><a href="/contact">Contact</a></nav>
   </div>

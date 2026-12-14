@@ -8,6 +8,7 @@ It's in the same family as UI/UX Pro Max and AI Unslop. Its patterns come from a
 goated-design/
 ├── SKILL.md                      ← entry point the agent reads first
 ├── references/
+│   ├── code-structure.md         ← folder layout, separate HTML/CSS/JS, formatting, naming, few comments
 │   ├── brand-identity.md         ← logo first, palette from the logo, complementary footer, font roles
 │   ├── navbar-footer.md          ← pill navbar with sliding active dot + complementary-colour footer (HTML/CSS/JS)
 │   ├── imagery.md                ← free images (Unsplash, Pexels, Pixabay, Freepik), licences, verified URLs
@@ -23,7 +24,7 @@ goated-design/
 │   ├── palette.mjs               ← logo colour → :root tokens, complementary footer colour, contrast report
 │   └── audit.mjs                 ← scores a project for slop, missing navbar/footer/logo and insecure auth (0–100)
 └── templates/
-    ├── starter/index.html        ← complete demo site: shader hero, container-scroll device, bento with animated beams,
+    ├── starter/                  ← index.html + css/style.css + js/main.js + js/globe.js + assets/; complete demo site: shader hero, container-scroll device, bento with animated beams,
     │                               pinned steps, 3D globe, horizontal gallery, marquee testimonials, border-beam pricing
     └── react/                    ← Next.js drop-ins: lib/gsap.ts, SmoothScroll, Motion primitives, ShaderHero, Backgrounds
 ```
@@ -52,7 +53,14 @@ node goated-design/scripts/audit.mjs ./src
 # [HIGH] purple-gradient … [HIGH] no-gsap … [MED] no-3d …
 ```
 
-Preview the demo: open `templates/starter/index.html` in a browser. It needs internet access for the CDN libraries and Google Fonts.
+Preview the demo by serving the folder (ES modules don't run from `file://`), then open http://localhost:8000:
+
+```bash
+cd goated-design/templates/starter
+python -m http.server 8000      # or: npx serve .
+```
+
+It needs internet access for the CDN libraries and Google Fonts.
 
 ## What "goated" means here
 
@@ -63,8 +71,9 @@ Preview the demo: open `templates/starter/index.html` in a browser. It needs int
 4. **One 3D moment:** a shader hero, a particle globe or a Spline scene, with the DPR capped, the loop paused when offscreen, and a fallback.
 5. **Effect budget:** one animated background per viewport, two entrance text styles plus one looping text effect, and one border-light effect per page.
 6. **Clean, interactive information:** scannable cards, tabs and accordions instead of walls of text, animated filters, skeleton loaders and clear feedback on every click.
-7. **Secure by default:** hashed passwords, short-lived JWTs in HttpOnly cookies, and login rate limiting with a visible countdown.
-8. **Anti-slop:** no purple gradients, emoji icons, "Unlock the power of…" copy, three identical feature cards, or "component soup" left in its demo colours.
+7. **Clean code:** separate HTML, CSS and JS files, readable formatting, few comments, and every image, logo and font under `assets/`.
+8. **Secure by default:** hashed passwords, short-lived JWTs in HttpOnly cookies, and login rate limiting with a visible countdown.
+9. **Anti-slop:** no purple gradients, emoji icons, "Unlock the power of…" copy, three identical feature cards, or "component soup" left in its demo colours.
 
 ## Reference sites studied
 

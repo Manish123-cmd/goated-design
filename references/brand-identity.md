@@ -18,10 +18,10 @@ A good logo has:
 Ship these files:
 
 ```
-assets/logo.svg          full logo (mark + wordmark), used in the navbar
-assets/logo-mark.svg     mark only, used for favicon, mobile nav, loaders
-assets/logo-mono.svg     one-colour version (currentColor), used in the footer and on photos
-favicon.svg              <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+assets/logo/logo.svg        full logo (mark + wordmark), used in the navbar
+assets/logo/logo-mark.svg   mark only, used for favicon, mobile nav, loaders
+assets/logo/logo-mono.svg   one-colour version (currentColor), used in the footer and on photos
+favicon.svg                 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 ```
 
 Logo SVG rules:
