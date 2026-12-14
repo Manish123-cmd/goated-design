@@ -1,0 +1,73 @@
+#!/usr/bin/env node
+// Goated Design — slop audit. Usage: node scripts/audit.mjs <file-or-dir> [--json]
+import { readFileSync, statSync, readdirSync } from "node:fs";
+import { join, extname, relative } from "node:path";
+
+const target = process.argv[2];
+const asJson = process.argv.includes("--json");
+if (!target) { console.error("Usage: node scripts/audit.mjs <file-or-dir> [--json]"); process.exit(1); }
+
+const EXT = new Set([".html", ".htm", ".jsx", ".tsx", ".js", ".ts", ".css", ".scss", ".vue", ".svelte", ".astro", ".mdx"]);
+const SKIP = new Set(["node_modules", ".git", ".next", "dist", "build", ".vercel", "out"]);
+const files = [];
+(function walk(p) {
+  const s = statSync(p);
+  if (s.isDirectory()) { for (const f of readdirSync(p)) if (!SKIP.has(f)) walk(join(p, f)); }
+  else if (EXT.has(extname(p).toLowerCase()) && s.size < 2_000_000) files.push(p);
+})(target);
+
+const src = files.map((f) => ({ f, t: readFileSync(f, "utf8") }));
+const all = src.map((s) => s.t).join("\n");
+const findings = [];
+const flag = (sev, id, msg, re, min = 1) => {
+  const hits = [];
+  if (re) for (const { f, t } of src) { const m = t.match(re); if (m && m.length >= min) hits.push(`${relative(process.cwd(), f)} (${m.length}×)`); }
+  if (!re || hits.length) findings.push({ sev, id, msg, where: hits });
+};
+const has = (re) => re.test(all);
+
+// --- slop patterns (present = bad)
+flag("high", "purple-gradient", "Default purple/pink/indigo gradient", /(from-(purple|violet|indigo|fuchsia)-\d{3}[^"'`]*to-(pink|purple|blue|indigo)-\d{3})|#667eea|#764ba2|linear-gradient\([^)]*(#8b5cf6|#a855f7|#ec4899)/gi);
+flag("high", "slop-copy", "Generic AI copy (unlock/revolutionize/seamless/elevate/welcome to…)", /\b(unlock the (power|potential)|revolutioni[sz]e|seamless(ly)?|elevate your|supercharge|in today'?s fast[- ]paced|welcome to|cutting[- ]edge|game[- ]changer|next[- ]level)\b/gi);
+flag("high", "lorem", "Placeholder text", /lorem ipsum|john doe|company name|your (company|brand) here/gi);
+flag("med", "emoji-icons", "Emoji used as icons", /[\u{1F680}\u{2728}\u{1F4A1}\u{1F525}\u{26A1}\u{1F3AF}\u{1F4C8}\u{1F512}\u{2705}\u{1F31F}]/gu);
+flag("med", "round-stats", "Round placeholder stats (1000+, 10k+, 99%)", /\b(1,?000\+|10k\+|100k\+|1M\+|99(\.9)?%)/gi);
+flag("med", "generic-shadow", "Generic Tailwind/Bootstrap shadow everywhere", /shadow-(md|lg|xl)\b|0 4px 6px -1px rgba\(0,\s*0,\s*0,\s*0?\.1\)/gi);
+flag("low", "center-everything", "Heavy use of centered text", /text-center|text-align:\s*center/gi, 6);
+
+flag("med", "transition-all", "transition: all / transition-all (list properties instead)", /transition-all\b|transition:\s*all\b/gi, 3);
+flag("med", "demo-colors", "Registry demo colours left in (border-beam #ffaa40→#9c40ff etc.)", /#ffaa40|#9c40ff|from-indigo-500 via-purple-500|#5100ff/gi);
+
+// effect soup: too many decorative effect components on one page/project
+const EFFECTS = /\b(Meteors|Sparkles(?:Core)?|BackgroundBeams(?:WithCollision)?|Spotlight(?:New)?|AuroraBackground|LampContainer|Vortex|WavyBackground|ShootingStars|StarsBackground|BorderBeam|ShineBorder|Particles|Confetti|RetroGrid|FlickeringGrid|Ripple|GlowingEffect|BackgroundGradientAnimation|Silk|Aurora|Galaxy|Hyperspeed|LiquidChrome|Iridescence|Threads|Beams|LightRays|MeshGradient|GrainGradient|Dithering|UnicornScene|Spline)\b/g;
+for (const { f, t } of src) {
+  const used = new Set((t.match(EFFECTS) || []));
+  if (used.size > 4) findings.push({ sev: "med", id: "effect-soup", msg: `${used.size} decorative effects in one file (${[...used].slice(0, 6).join(", ")}…). Budget: 1 background per viewport, 1 border-light per page`, where: [relative(process.cwd(), f)] });
+}
+
+// --- missing goodness (absent = bad)
+const missing = (sev, id, msg, ok) => { if (!ok) findings.push({ sev, id, msg, where: [] }); };
+missing("high", "no-tokens", "No CSS custom-property design tokens (--bg, --ink, --accent…)", has(/--(bg|ink|accent|surface)\s*:/));
+missing("high", "no-gsap", "No GSAP / scroll choreography", has(/gsap|ScrollTrigger/));
+missing("med", "no-scrolltrigger", "No ScrollTrigger usage", has(/ScrollTrigger/));
+missing("med", "no-smooth-scroll", "No Lenis smooth scroll", has(/lenis/i));
+missing("med", "no-3d", "No WebGL / Three.js / Spline moment", has(/three|webgl|getContext\(["']webgl|@react-three|spline-viewer|@splinetool/i));
+missing("high", "no-reduced-motion", "prefers-reduced-motion not handled", has(/prefers-reduced-motion/));
+missing("med", "no-display-font", "No distinct display font token", has(/--font-display|font-display:|fontFamily\s*:\s*\{[^}]*display/i));
+missing("low", "no-focus-style", "No :focus-visible styles", has(/focus-visible/));
+
+const fontFamilies = [...all.matchAll(/font-family:\s*([^;}{]+)/gi)].map((m) => m[1].split(",")[0].trim().replace(/["']/g, ""));
+const uniq = [...new Set(fontFamilies)];
+if (uniq.length === 1 && /^(inter|arial|helvetica|system-ui|roboto)$/i.test(uniq[0]))
+  findings.push({ sev: "med", id: "one-generic-font", msg: `Only one generic font (${uniq[0]})`, where: [] });
+
+const weight = { high: 15, med: 8, low: 3 };
+const score = Math.max(0, 100 - findings.reduce((s, f) => s + weight[f.sev], 0));
+const verdict = score >= 85 ? "GOATED" : score >= 60 ? "Decent — needs polish" : score >= 35 ? "Template-y" : "Slop";
+
+if (asJson) { console.log(JSON.stringify({ files: files.length, score, verdict, findings }, null, 2)); process.exit(0); }
+console.log(`\nGoated Design audit — ${files.length} file(s)\nScore: ${score}/100  →  ${verdict}\n`);
+for (const sev of ["high", "med", "low"]) for (const f of findings.filter((x) => x.sev === sev))
+  console.log(`[${sev.toUpperCase()}] ${f.id}: ${f.msg}${f.where.length ? "\n        " + f.where.slice(0, 5).join("\n        ") : ""}`);
+if (!findings.length) console.log("No issues found.");
+console.log("\nFix guide: references/anti-slop.md (Slop → Goated upgrade map)\n");
